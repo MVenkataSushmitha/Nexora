@@ -1,6 +1,74 @@
+### Create and save notification
 POST http://localhost:8080/api/v1/notifications
 Content-Type: application/json
 
 {
   "recipient": "user@example.com",
-  "message":
+  "message": "Your order has been shipped"
+}
+
+### Get notification by ID
+GET http://localhost:8080/api/v1/notifications/1
+
+### Get a notification that does not exist
+GET http://localhost:8080/api/v1/notifications/999
+
+### Get all notifications
+GET http://localhost:8080/api/v1/notifications
+
+### Get notifications - first page
+GET http://localhost:8080/api/v1/notifications?page=0&size=10
+
+### Update notification status
+PATCH http://localhost:8080/api/v1/notifications/1/status
+Content-Type: application/json
+
+{
+  "status": "SENT"
+}
+
+###
+PATCH http://localhost:8080/api/v1/notifications/2/status
+Content-Type: application/json
+
+{
+  "status": "PENDING"
+}
+
+###
+PATCH http://localhost:8080/api/v1/notifications/1/status
+Content-Type: application/json
+
+{
+  "status": "BANANA"
+}
+
+### Archive a notification
+DELETE http://localhost:8080/api/v1/notifications/1
+
+###
+POST http://localhost:8080/api/v1/notifications
+Content-Type: application/json
+
+{
+  "recipient": "alice@example.com",
+  "message": "First test notification"
+}
+
+###
+POST http://localhost:8080/api/v1/notifications
+Content-Type: application/json
+
+{
+  "recipient": "bob@example.com",
+  "message": "Second test notification"
+}
+
+###
+POST http://localhost:8080/api/v1/notifications
+Content-Type: application/json
+
+{
+  "recipient": "charlie@example.com",
+  "message": "Third test notification",
+}
