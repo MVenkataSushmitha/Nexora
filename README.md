@@ -6,13 +6,13 @@
 
 🚧 **Status: Under Active Development**
 
-Nexora is a multi-tenant notification platform designed to help businesses integrate centralized notification capabilities into their applications through a unified API.
+Nexora is a Java-based notification platform designed to provide businesses with a centralized API to submit, manage, and track notifications.
 
-The platform aims to support reliable, asynchronous notification processing across multiple businesses while maintaining tenant isolation, scalability, and fault tolerance.
+The project is being developed with a focus on backend engineering, REST API design, database persistence, event-driven architecture, and reliable notification processing.
 
 ## 🎯 Problem Statement
 
-Applications often need to send notifications for events such as:
+Applications need to send notifications for events such as:
 
 - Order confirmations
 - Payment updates
@@ -20,66 +20,53 @@ Applications often need to send notifications for events such as:
 - Shipping notifications
 - Service alerts
 
-Building notification infrastructure independently for every application introduces duplication, operational complexity, and inconsistent delivery handling.
+Nexora aims to centralize this functionality behind a unified API, reducing duplicated notification infrastructure across applications.
 
-**Nexora aims to solve this by providing a centralized notification platform through which multiple businesses and their applications can submit and manage notifications.**
+## ✨ Implemented Features
 
-## 🏗️ Architecture Overview
+- RESTful API development using Spring Boot.
+- Notification creation and retrieval.
+- MySQL database persistence using Spring Data JPA.
+- Request validation, including email validation.
+- Global exception handling with structured error responses.
+- Notification lifecycle management:
+  - `PENDING`
+  - `PROCESSING`
+  - `SENT`
+  - `FAILED`
+- Validation of allowed status transitions.
+- Soft deletion through notification archiving.
+- Exclusion of archived notifications from active listings.
+- Pagination and newest-first sorting.
+- Unit tests and integration tests.
 
-Nexora is being designed around a multi-tenant, event-driven architecture.
+## 🏗️ Architecture
+
+Current implementation:
 
 ```text
-          Business Applications
-                   |
-                   v
-             Nexora API
-                   |
-                   v
-          Request Validation
-                   |
-                   v
-          Notification Service
-                   |
-                   v
-              Database
-                   |
-                   v
-            Message Queue
-                   |
-                   v
-         Background Workers
-                   |
-                   v
-        External Providers
-          (Email / SMS / Push)
+Client Application
+       |
+       v
+   Nexora REST API
+       |
+       v
+ Request Validation
+       |
+       v
+Notification Controller
+       |
+       v
+ Notification Service
+       |
+       v
+Notification Repository
+       |
+       v
+     MySQL
 ```
 
-*Architecture represents the planned system design. Components will be implemented incrementally.*
-
-## ✨ Key Features
-
-### Implemented
-
-- Spring Boot application initialization.
-- RESTful health-check endpoint.
-- Notification submission endpoint.
-- Request DTOs and input validation.
-- HTTP response handling using `ResponseEntity`.
-- HTTP 202 Accepted response for notification submission.
-
-### Planned
-
-- Multi-tenant authentication and authorization.
-- Tenant and application management.
-- Database persistence.
-- Event-driven notification processing using Apache Kafka.
-- Asynchronous background workers.
-- Notification delivery status tracking.
-- Retry mechanisms and dead-letter queue handling.
-- Idempotency and duplicate request prevention.
-- Rate limiting and tenant-level usage tracking.
-- Monitoring, logging, and observability.
-- AI-powered notification capabilities.
+The architecture will evolve towards asynchronous, event-driven processing as additional components are implemented.
 
 ## 🛠️ Technology Stack
 
@@ -87,49 +74,35 @@ Nexora is being designed around a multi-tenant, event-driven architecture.
 |---|---|
 | Java 21 | Backend development |
 | Spring Boot | Application framework |
-| Spring Web | REST API development |
-| Bean Validation | Request validation |
-| Maven | Dependency and build management |
+| Spring Web | REST API |
+| Spring Data JPA | Persistence |
+| Hibernate | ORM |
+| MySQL | Relational database |
+| Maven | Build management |
+| JUnit 5 | Automated testing |
+| Mockito | Unit testing |
+| MockMvc | API integration testing |
 | Apache Kafka | Planned event streaming |
-| MySQL | Planned relational persistence |
-| Redis | Planned caching and rate limiting |
-| Microsoft Azure | Planned cloud deployment |
+| Docker | Planned containerization |
 
 ## 📡 API Reference
 
-### 1. Health Check
+Base URL: `http://localhost:8080`
 
-Checks whether the Nexora application is running.
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/v1/health` | Health check |
+| POST | `/api/v1/notifications` | Create notification |
+| GET | `/api/v1/notifications/{id}` | Retrieve notification |
+| GET | `/api/v1/notifications` | Retrieve active notifications |
+| PATCH | `/api/v1/notifications/{id}/status` | Update notification status |
+| DELETE | `/api/v1/notifications/{id}` | Archive notification |
 
-**Endpoint**
-
-`GET /api/v1/health`
-
-**Example Response**
-
-```json
-{
-  "status": "UP",
-  "application": "Nexora",
-  "message": "Service is running"
-}
-```
-
-**HTTP Status:** `200 OK`
-
-### 2. Submit Notification
-
-Accepts a notification request for processing.
-
-**Endpoint**
+### Create Notification
 
 `POST /api/v1/notifications`
 
-**Request Headers**
-
-`Content-Type: application/json`
-
-**Example Request**
+Request:
 
 ```json
 {
@@ -138,15 +111,45 @@ Accepts a notification request for processing.
 }
 ```
 
-**Example Response**
+Response: `202 Accepted`
 
-```text
-Notification accepted for processing
+### Retrieve Notifications
+
+`GET /api/v1/notifications?page=0&size=10`
+
+Supports pagination and newest-first sorting.
+
+### Update Notification Status
+
+`PATCH /api/v1/notifications/1/status`
+
+Request:
+
+```json
+{
+  "status": "PROCESSING"
+}
 ```
 
-**HTTP Status:** `202 Accepted`
+Only valid lifecycle transitions are accepted.
 
-*Note: Notification persistence, queueing, and actual delivery are not implemented yet.*
+### Archive Notification
+
+`DELETE /api/v1/notifications/1`
+
+Archives the notification instead of permanently deleting its database record.
+
+## 🧪 Automated Testing
+
+The current test suite includes:
+
+- Notification service unit tests.
+- Notification controller integration tests.
+- Request validation tests.
+- Notification lifecycle validation tests.
+- Archiving and pagination tests.
+
+**Current verified test count: 16 passing tests.**
 
 ## 🚀 Getting Started
 
@@ -154,19 +157,32 @@ Notification accepted for processing
 
 - Java 21 or later
 - Maven
+- MySQL 8 or later
 - Git
 
 ### Clone the Repository
 
 ```bash
 git clone https://github.com/MVenkataSushmitha/Nexora.git
-```
-
-### Navigate to the Project
-
-```bash
 cd Nexora
 ```
+
+### Configure Database
+
+Create a MySQL database:
+
+```sql
+CREATE DATABASE nexora;
+```
+
+Configure the following environment variables:
+
+```text
+DB_USERNAME=your_mysql_username
+DB_PASSWORD=your_mysql_password
+```
+
+The local `application.properties` file is intentionally excluded from Git.
 
 ### Run the Application
 
@@ -174,53 +190,41 @@ cd Nexora
 mvn spring-boot:run
 ```
 
-The application starts at:
+Application URL:
 
 `http://localhost:8080`
 
-### Test the Health Endpoint
-
-Open the following URL in your browser:
+Health check:
 
 `http://localhost:8080/api/v1/health`
 
-## 📂 Project Structure
+### Run Tests
 
-```text
-Nexora/
-├── src/
-│   └── main/
-│       └── java/
-│           └── com/
-│               └── nexora/
-│                   ├── NexoraApplication.java
-│                   ├── controller/
-│                   │   ├── HealthController.java
-│                   │   └── NotificationController.java
-│                   └── dto/
-│                       ├── HealthResponse.java
-│                       └── NotificationRequest.java
-├── pom.xml
-├── nexora.http
-└── README.md
+```bash
+mvn test
 ```
 
 ## 🗺️ Development Roadmap
 
 - [x] Initialize Spring Boot application.
 - [x] Implement health-check API.
-- [x] Implement notification submission API.
-- [x] Introduce request DTOs and validation.
-- [ ] Implement validation error handling.
-- [ ] Integrate MySQL persistence.
-- [ ] Implement tenant and application management.
-- [ ] Introduce authentication and authorization.
+- [x] Implement notification creation and retrieval.
+- [x] Integrate MySQL persistence.
+- [x] Implement global exception handling.
+- [x] Implement notification lifecycle management.
+- [x] Implement soft deletion and archiving.
+- [x] Add pagination and sorting.
+- [x] Add unit and integration tests.
 - [ ] Integrate Apache Kafka.
-- [ ] Implement asynchronous notification workers.
-- [ ] Add retries, idempotency, and failure handling.
-- [ ] Implement monitoring and observability.
+- [ ] Implement asynchronous notification processing.
+- [ ] Implement retry mechanisms and dead-letter queues.
+- [ ] Introduce multi-tenant architecture.
+- [ ] Add authentication and authorization.
+- [ ] Implement idempotency and rate limiting.
+- [ ] Add monitoring and observability.
+- [ ] Containerize using Docker.
 - [ ] Deploy to Microsoft Azure.
-- [ ] Explore meaningful AI-powered capabilities.
+- [ ] Explore AI-powered notification capabilities.
 
 ## 👩‍💻 Author
 
@@ -229,7 +233,8 @@ Nexora/
 Software Engineer | Java Backend Development | Distributed Systems | AI Engineering
 
 - GitHub: [MVenkataSushmitha](https://github.com/MVenkataSushmitha)
+- Project: [Nexora](https://github.com/MVenkataSushmitha/Nexora)
 
 ---
 
-*Built incrementally with a focus on backend engineering, distributed systems, scalability, and reliable software design.*
+*Built incrementally with a focus on backend engineering, scalable architecture, and reliable software design.*
